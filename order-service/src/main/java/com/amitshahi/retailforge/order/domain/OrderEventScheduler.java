@@ -1,5 +1,6 @@
 package com.amitshahi.retailforge.order.domain;
 
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +13,7 @@ public class OrderEventScheduler {
     }
 
     @Scheduled(cron = "${order.events.publish-job-cron}")
+    @SchedulerLock(name = "publishPendingEvents", lockAtMostFor = "PT1M", lockAtLeastFor = "PT4S")
     public void publishPendingEvents() {
         orderEventServiceProcessor.publishEvents();
     }

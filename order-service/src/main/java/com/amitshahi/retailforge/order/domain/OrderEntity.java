@@ -55,6 +55,9 @@ public class OrderEntity {
 
     private LocalDateTime updatedAt;
 
+    @Version
+    private Long version;
+
     protected OrderEntity() {
         // Required by JPA
     }
@@ -140,5 +143,9 @@ public class OrderEntity {
         if (this.status != expected) {
             throw new IllegalStateException("Order " + orderNumber + " is " + status + ", expected " + expected);
         }
+    }
+
+    public Long getVersion() {
+        return version;
     }
 }
