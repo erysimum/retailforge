@@ -2,10 +2,9 @@ package com.amitshahi.retailforge.inventory.web;
 
 import com.amitshahi.retailforge.inventory.stock.InventoryResponse;
 import com.amitshahi.retailforge.inventory.stock.InventoryService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.amitshahi.retailforge.inventory.stock.ReserveRequest;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/inventory")
@@ -19,5 +18,10 @@ public class InventoryController {
     @GetMapping("/{sku}")
     InventoryResponse getBySku(@PathVariable("sku") String sku) {
         return inventoryService.getBySku(sku);
+    }
+
+    @PostMapping("/{sku}/reserve")
+    InventoryResponse reserve(@PathVariable("sku") String sku, @Valid @RequestBody ReserveRequest request) {
+        return inventoryService.reserve(sku, request.quantity());
     }
 }

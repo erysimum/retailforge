@@ -36,4 +36,18 @@ class InventoryEntity {
     int getReserved() {
         return reserved;
     }
+
+    void reserve(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be positive");
+        }
+
+        if (available < quantity) {
+            throw new InsufficientStockException(sku, available, quantity);
+        }
+
+        this.available = available - quantity;
+        this.reserved = reserved + quantity;
+        this.updatedAt = Instant.now();
+    }
 }
