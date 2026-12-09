@@ -1,9 +1,6 @@
 package com.amitshahi.retailforge.inventory.stock;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
@@ -20,6 +17,9 @@ class InventoryEntity {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    @Version
+    private Long version;
 
     protected InventoryEntity() {
         // for JPA

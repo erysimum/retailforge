@@ -19,7 +19,15 @@ public class InventoryService {
 
     @Transactional
     public InventoryResponse reserve(String sku, int quantity) {
-        InventoryEntity item = inventoryRepository.findById(sku).orElseThrow(() -> new InventoryNotFoundException(sku));
+        InventoryEntity item =
+                inventoryRepository.findBySkuForUpdate(sku).orElseThrow(() -> new InventoryNotFoundException(sku));
+
+        try {
+            Thread.sleep(2000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
         item.reserve(quantity);
         return new InventoryResponse(item.getSku(), item.getAvailable(), item.getReserved());
     }
