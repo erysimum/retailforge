@@ -17,6 +17,7 @@
         <rest-assured.version>6.0.1</rest-assured.version>
         <spring-boot.version>4.1.1</spring-boot.version>
         <spotless.version>3.1.0</spotless.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
     <dependencyManagement>
