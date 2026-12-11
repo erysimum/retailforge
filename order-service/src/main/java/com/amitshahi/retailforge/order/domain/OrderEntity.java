@@ -128,24 +128,31 @@ public class OrderEntity {
     }
 
     public void markReadyToShip() {
-        requireStatus(OrderStatus.NEW);
+        requireStatus(OrderStatus.AWAITING_STOCK);
         this.status = OrderStatus.READY_TO_SHIP;
         this.updatedAt = LocalDateTime.now();
     }
 
     public void cancel() {
-        requireStatus(OrderStatus.NEW);
+        requireStatus(OrderStatus.NEW, OrderStatus.AWAITING_STOCK);
         this.status = OrderStatus.CANCELLED;
         this.updatedAt = LocalDateTime.now();
     }
 
-    private void requireStatus(OrderStatus expected) {
-        if (this.status != expected) {
-            throw new IllegalStateException("Order " + orderNumber + " is " + status + ", expected " + expected);
+    private void requireStatus(OrderStatus... allowed) {
+        if (!java.util.Arrays.asList(allowed).contains(this.status)) {
+            throw new IllegalStateException("Order " + orderNumber + " is " + status + ", expected one of "
+                    + java.util.Arrays.toString(allowed));
         }
     }
 
     public Long getVersion() {
         return version;
+    }
+
+    public void markAwaitingStock() {
+        requireStatus(OrderStatus.NEW);
+        this.status = OrderStatus.AWAITING_STOCK;
+        this.updatedAt = LocalDateTime.now();
     }
 }

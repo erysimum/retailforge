@@ -1,10 +1,7 @@
 package com.amitshahi.retailforge.order.domain;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Locale;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,20 +49,19 @@ public class OrderProcessingService {
         String eventId = UUID.randomUUID().toString();
 
         if (supportedCountries.contains(normalise(country))) {
-            order.markReadyToShip();
+            order.markAwaitingStock();
+
+            List<OrderAcceptedEvent.Item> items = order.getItems().stream()
+                    .map(item -> new OrderAcceptedEvent.Item(item.getCode(), item.getQuantity()))
+                    .toList();
 
             saveEvent(
                     eventId,
-                    OrderEventType.ORDER_READY_TO_SHIP,
+                    OrderEventType.ORDER_ACCEPTED,
                     order,
-                    new OrderReadyToShipEvent(
-                            eventId,
-                            order.getOrderNumber(),
-                            order.getCustomer().name(),
-                            order.getCustomer().email(),
-                            LocalDateTime.now()));
+                    new OrderAcceptedEvent(eventId, order.getOrderNumber(), items, LocalDateTime.now()));
 
-            log.info("Order {} -> READY_TO_SHIP", order.getOrderNumber());
+            log.info("Order {} -> AWAITING_STOCK", order.getOrderNumber());
         } else {
             order.cancel();
 
