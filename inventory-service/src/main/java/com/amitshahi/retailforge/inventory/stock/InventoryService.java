@@ -1,5 +1,10 @@
 package com.amitshahi.retailforge.inventory.stock;
 
+import com.amitshahi.retailforge.inventory.outbox.InventoryEventType;
+import com.amitshahi.retailforge.inventory.outbox.InventoryOutbox;
+import com.amitshahi.retailforge.inventory.outbox.StockRejectedEvent;
+import com.amitshahi.retailforge.inventory.outbox.StockReservedEvent;
+import java.time.Instant;
 import java.util.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -10,10 +15,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class InventoryService {
     private final InventoryRepository inventoryRepository;
     private final ProcessedEvents processedEvents;
+    private final InventoryOutbox inventoryOutbox;
 
-    InventoryService(InventoryRepository inventoryRepository, ProcessedEvents processedEvents) {
+    InventoryService(
+            InventoryRepository inventoryRepository,
+            ProcessedEvents processedEvents,
+            InventoryOutbox inventoryOutbox,
+            InventoryOutbox inventoryOutbox1) {
         this.inventoryRepository = inventoryRepository;
         this.processedEvents = processedEvents;
+        this.inventoryOutbox = inventoryOutbox1;
     }
 
     @Transactional(readOnly = true)
@@ -61,7 +72,7 @@ public class InventoryService {
             Optional<InventoryEntity> item = inventoryRepository.findBySkuForUpdate(sku);
             if (item.isEmpty()) {
                 log.warn("Order {} REJECTED: unknown SKU {}", orderNumber, sku);
-                return ReservationOutcome.REJECTED;
+                return reject(orderNumber, "UNKNOWN_PRODUCT", "unknown SKU " + sku);
             }
             if (item.get().getAvailable() < quantity) {
                 log.info(
@@ -70,7 +81,10 @@ public class InventoryService {
                         sku,
                         quantity,
                         item.get().getAvailable());
-                return ReservationOutcome.REJECTED;
+                return reject(
+                        orderNumber,
+                        "OUT_OF_STOCK",
+                        sku + " wanted " + quantity + ", only " + item.get().getAvailable() + " available");
             }
             lockedItems.add(item.get());
         }
@@ -79,7 +93,24 @@ public class InventoryService {
         for (InventoryEntity item : lockedItems) {
             item.reserve(wanted.get(item.getSku()));
         }
+        String replyEventId = UUID.randomUUID().toString();
+        inventoryOutbox.save(
+                replyEventId,
+                InventoryEventType.STOCK_RESERVED,
+                orderNumber,
+                new StockReservedEvent(replyEventId, orderNumber, Instant.now()));
         log.info("Order {} RESERVED: {}", orderNumber, wanted);
         return ReservationOutcome.RESERVED;
+    }
+
+    private ReservationOutcome reject(String orderNumber, String reason, String detail) {
+        String eventId = UUID.randomUUID().toString();
+        inventoryOutbox.save(
+                eventId,
+                InventoryEventType.STOCK_REJECTED,
+                orderNumber,
+                new StockRejectedEvent(eventId, orderNumber, reason, detail, Instant.now()));
+        log.info("Order {} REJECTED: {}", orderNumber, detail);
+        return ReservationOutcome.REJECTED;
     }
 }
