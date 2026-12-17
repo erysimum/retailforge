@@ -44,4 +44,24 @@ class InventoryEventEntity {
         this.createdAt = Instant.now();
         this.publicationStatus = PublicationStatus.PENDING;
     }
+
+    String getEventId() {
+        return eventId;
+    }
+
+    InventoryEventType getEventType() {
+        return eventType;
+    }
+
+    String getOrderNumber() {
+        return orderNumber;
+    }
+
+    String getPayload() {
+        return payload;
+    }
+
+    void markAsPublished() {
+        this.publicationStatus = PublicationStatus.PUBLISHED;
+    }
 }
