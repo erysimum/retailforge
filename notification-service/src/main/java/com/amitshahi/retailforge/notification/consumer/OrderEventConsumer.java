@@ -86,6 +86,8 @@ public class OrderEventConsumer {
     private static String describe(String reason) {
         return switch (reason) {
             case "DELIVERY_COUNTRY_NOT_SUPPORTED" -> "we don't deliver to your country yet.";
+            case "OUT_OF_STOCK" -> "one or more items in your order are out of stock.";
+            case "UNKNOWN_PRODUCT" -> "one or more items in your order are no longer available.";
             default -> "please contact our support team.";
         };
     }
