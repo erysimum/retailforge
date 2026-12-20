@@ -12,11 +12,11 @@ class ProcessedEvents {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-
     boolean claim(String eventId, String eventType) {
-      return  jdbcTemplate.update(
-                "INSERT INTO processed_events (event_id, event_type) VALUES (?, ?) ON CONFLICT (event_id) DO NOTHING",
-                eventId,
-                eventType) ==1;
+        return jdbcTemplate.update(
+                        "INSERT INTO processed_events (event_id, event_type) VALUES (?, ?) ON CONFLICT (event_id) DO NOTHING",
+                        eventId,
+                        eventType)
+                == 1;
     }
 }

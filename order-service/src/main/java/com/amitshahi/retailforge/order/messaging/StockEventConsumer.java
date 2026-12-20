@@ -39,7 +39,6 @@ class StockEventConsumer {
                 stockReplyService.stockRejected(event.eventId(), event.orderNumber(), event.reason());
             }
 
-
             default -> throw new IllegalArgumentException("Unknown routing key: " + routingKey);
         }
     }

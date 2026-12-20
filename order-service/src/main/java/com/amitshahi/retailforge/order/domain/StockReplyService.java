@@ -39,9 +39,16 @@ public class StockReplyService {
         order.markReadyToShip(); // AWAITING_STOCK → READY_TO_SHIP
 
         String replyEventId = UUID.randomUUID().toString();
-        saveEvent(replyEventId, OrderEventType.ORDER_READY_TO_SHIP, order,
-                new OrderReadyToShipEvent(replyEventId, orderNumber,
-                        order.getCustomer().name(), order.getCustomer().email(), LocalDateTime.now()));
+        saveEvent(
+                replyEventId,
+                OrderEventType.ORDER_READY_TO_SHIP,
+                order,
+                new OrderReadyToShipEvent(
+                        replyEventId,
+                        orderNumber,
+                        order.getCustomer().name(),
+                        order.getCustomer().email(),
+                        LocalDateTime.now()));
         log.info("Order {} -> READY_TO_SHIP (stock reserved)", orderNumber);
     }
 
@@ -56,9 +63,17 @@ public class StockReplyService {
         order.cancel(); // AWAITING_STOCK → CANCELLED
 
         String replyEventId = UUID.randomUUID().toString();
-        saveEvent(replyEventId, OrderEventType.ORDER_CANCELLED, order,
-                new OrderCancelledEvent(replyEventId, orderNumber,
-                        order.getCustomer().name(), order.getCustomer().email(), reason, LocalDateTime.now()));
+        saveEvent(
+                replyEventId,
+                OrderEventType.ORDER_CANCELLED,
+                order,
+                new OrderCancelledEvent(
+                        replyEventId,
+                        orderNumber,
+                        order.getCustomer().name(),
+                        order.getCustomer().email(),
+                        reason,
+                        LocalDateTime.now()));
         log.info("Order {} -> CANCELLED ({})", orderNumber, reason);
     }
 
@@ -74,8 +89,11 @@ public class StockReplyService {
             return Optional.empty();
         }
         if (found.get().getStatus() != OrderStatus.AWAITING_STOCK) {
-            log.warn("{} for order {} which is {}, not AWAITING_STOCK; ignoring",
-                    eventType, orderNumber, found.get().getStatus());
+            log.warn(
+                    "{} for order {} which is {}, not AWAITING_STOCK; ignoring",
+                    eventType,
+                    orderNumber,
+                    found.get().getStatus());
             return Optional.empty();
         }
         return found;
