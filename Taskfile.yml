@@ -47,6 +47,27 @@ tasks:
       - "{{.DC}} up -d"
       - "{{.DC}} ps"
 
+
+  stop-one:
+    desc: "Stop one service, container kept (e.g. task stop-one -- catalog-service)"
+    cmds:
+      - "{{.DC}} stop {{.CLI_ARGS}}"
+
+  start-one:
+    desc: "Start one stopped service (e.g. task start-one -- catalog-service)"
+    cmds:
+      - "{{.DC}} start {{.CLI_ARGS}}"
+
+  pause-one:
+    desc: "Freeze one service, simulates a hung process (e.g. task pause-one -- catalog-service)"
+    cmds:
+      - "{{.DC}} pause {{.CLI_ARGS}}"
+
+  unpause-one:
+    desc: "Unfreeze one service (e.g. task unpause-one -- catalog-service)"
+    cmds:
+      - "{{.DC}} unpause {{.CLI_ARGS}}"
+
   up:
     desc: Start the whole system WITHOUT rebuilding images
     cmds:
